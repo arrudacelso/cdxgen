@@ -69,6 +69,25 @@
       "providedBy": $prop($, 'cdx:cargo:providedBy')
     }
 
+- id: CARGO-SEC-006
+  name: "Rust artifact links a native library in an undetermined way"
+  description: "A -sys crate links a C library, but no feature, source crate or build script output says whether it is compiled in or taken from the environment"
+  severity: low
+  category: cargo-security
+  dry-run-support: full
+  condition: |
+    components[$prop($, 'cdx:cargo:linkage') = 'unknown']
+  location: |
+    { "bomRef": $."bom-ref", "purl": purl }
+  message: "Native library '{{ name }}' is linked by '{{ $prop($, 'cdx:cargo:providedBy') }}', and this BOM cannot say whether it ships in the artifact or must be present on the deployment host"
+  mitigation: "Build the project before scanning with --deep, so the build script output records how the library was linked, or enable the crate's vendoring feature"
+  evidence: |
+    {
+      "nativeLibrary": $prop($, 'cdx:cargo:nativeLibrary'),
+      "providedBy": $prop($, 'cdx:cargo:providedBy'),
+      "linkageEvidence": $prop($, 'cdx:cargo:linkageEvidence')
+    }
+
 - id: CARGO-COMP-001
   name: "Vendored library version is ambiguous between shipped variants"
   description: "The crate ships several variants of the library and the enabled features do not say which one is compiled, so the version was left unstated"
